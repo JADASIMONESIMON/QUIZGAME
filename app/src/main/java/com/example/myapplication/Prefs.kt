@@ -12,10 +12,18 @@ object Prefs {
 
     private val sp get() = context.getSharedPreferences("quiz", MODE_PRIVATE)
 
-    fun saveUser(email: String) {
-        sp.edit().putString("email", email).apply()
+    fun saveUser(email: String, password: String) {
+        sp.edit().apply {
+            putString("email", email)
+            putString("password", password)
+            apply()
+        }
     }
 
+    fun getUserEmail(): String? = sp.getString("email", null)
+    fun getUserPassword(): String? = sp.getString("password", null)
+
+    // Score history functions remain unchanged
     fun saveScore(score: Int) {
         val list = getHistory().toMutableList()
         list.add(score)
@@ -25,7 +33,7 @@ object Prefs {
     fun getLastScore() = getHistory().lastOrNull() ?: 0
 
     fun getHistory(): List<Int> {
-        val raw = sp.getString("history", "") ?: ""
+        val raw = sp.getString("history", "") ?: return emptyList()
         if (raw.isBlank()) return emptyList()
         return raw.split(",").map { it.toInt() }
     }
